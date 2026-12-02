@@ -122,7 +122,7 @@ func main() {
 	case *fDemo:
 		if *fOutput == "" && strings.ToLower(*fFormat) != "txt" {
 			res := analyzeSample("demo-stager.vba", []byte(demoSample()), true)
-			writeOut(renderReport(res.Report, *fFormat), "")
+			mustWrite(renderReport(res.Report, *fFormat), "")
 			return
 		}
 		runDemo()
@@ -138,7 +138,7 @@ func main() {
 	// CLI data operations that honor --format/--output
 	if *fList {
 		rep := buildReport("catalog", "catalog", catalogAsFindings())
-		writeOut(renderReport(rep, *fFormat), *fOutput)
+		mustWrite(renderReport(rep, *fFormat), *fOutput)
 		return
 	}
 	if *fStats {
@@ -148,25 +148,25 @@ func main() {
 	if *fSearch != "" {
 		entries := searchCatalog(*fSearch)
 		rep := buildReport("search:"+*fSearch, "catalog", entriesToFindings(entries))
-		writeOut(renderReport(rep, *fFormat), *fOutput)
+		mustWrite(renderReport(rep, *fFormat), *fOutput)
 		return
 	}
 	if *fCat != "" {
 		entries := filterByCategory(*fCat)
 		rep := buildReport("category:"+*fCat, "catalog", entriesToFindings(entries))
-		writeOut(renderReport(rep, *fFormat), *fOutput)
+		mustWrite(renderReport(rep, *fFormat), *fOutput)
 		return
 	}
 	if *fPlat != "" {
 		entries := filterByPlatform(*fPlat)
 		rep := buildReport("platform:"+*fPlat, "catalog", entriesToFindings(entries))
-		writeOut(renderReport(rep, *fFormat), *fOutput)
+		mustWrite(renderReport(rep, *fFormat), *fOutput)
 		return
 	}
 	if *fID != "" {
 		if e, ok := catalogByID(*fID); ok {
 			rep := buildReport("entry:"+*fID, "catalog", entriesToFindings([]CatalogEntry{e}))
-			writeOut(renderReport(rep, *fFormat), *fOutput)
+			mustWrite(renderReport(rep, *fFormat), *fOutput)
 		} else {
 			fmt.Fprintln(os.Stderr, "no entry with ID "+*fID)
 			os.Exit(1)
@@ -183,23 +183,23 @@ func main() {
 			printLayers(res, 4000)
 			fmt.Println()
 		}
-		writeOut(renderReport(res.Report, *fFormat), *fOutput)
+		mustWrite(renderReport(res.Report, *fFormat), *fOutput)
 		if sc := severityCounts(res.Report.Findings); sc["critical"]+sc["high"] > 0 {
 			os.Exit(3) // lets scripts/CI gate on a malicious verdict
 		}
 		return
 	}
 	if *fSigma {
-		writeOut(generateSigma(), *fOutput)
+		mustWrite(generateSigma(), *fOutput)
 		return
 	}
 	if *fCover {
-		writeOut(attackCoverageText(), *fOutput)
+		mustWrite(attackCoverageText(), *fOutput)
 		return
 	}
 	if *fPlan {
 		rep := planReport()
-		writeOut(renderReport(rep, *fFormat), *fOutput)
+		mustWrite(renderReport(rep, *fFormat), *fOutput)
 		return
 	}
 
@@ -210,6 +210,14 @@ func main() {
 		return
 	}
 	mainMenu()
+}
+
+
+func mustWrite(content, path string) {
+	if err := writeOut(content, path); err != nil {
+		fmt.Fprintln(os.Stderr, "write error: "+err.Error())
+		os.Exit(1)
+	}
 }
 
 // entriesToFindings converts catalog entries into findings for export.
