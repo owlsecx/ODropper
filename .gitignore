@@ -1,0 +1,5 @@
+/ODropper
+/*.exe
+/dist/
+/build/
+*.test
