@@ -13,7 +13,7 @@ Decode Layers · Techniques · Kill Chain · IOCs · Sigma · ATT&CK · Grade</p
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/ODropper/releases/tag/v1.0.1"><b>⬇️ Download v1.0.1</b></a> ·
+  <a href="https://github.com/owlsecx/ODropper/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
